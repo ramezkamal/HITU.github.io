@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نظام تسجيل حضور الطلاب</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"/>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+    <style>
+        :root {
+            --primary: #1E40AF;
+            --success: #059669;
+            --warning: #F59E0B;
+            --light: #f8fafc;
+            --dark: #0f172a;
+            --card-bg: #ffffff;
+            --text-color: #1e293b;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --transition: all 0.3s ease;
+        }
+
+        .dark-mode {
+            --primary: #3b82f6;
+            --light: #0f172a;
+            --dark: #f8fafc;
+            --card-bg: #1e293b;
+            --text-color: #f8fafc;
+            --border-color: #334155;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--light);
+            color: var(--text-color);
+            transition: var(--transition);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        #particles-js {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            background-color: var(--card-bg);
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-radius: 0 0 10px 10px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .theme-toggle {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--primary);
+            transition: var(--transition);
+        }
+
+        .theme-toggle:hover {
+            transform: rotate(20deg);
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            margin: 1.5rem 0;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(30, 64, 175, 0.2);
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        button:hover {
+            background-color: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background-color: var(--success);
+        }
+
+        .btn-success:hover {
+            background-color: #047857;
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #d97706;
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 2rem;
+        }
+
+        .dashboard-card {
+            background: linear-gradient(135deg, var(--primary), #3b82f6);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: var(--shadow);
+        }
+
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .dashboard-card i {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            margin-top: 1rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--card-bg);
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: right;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        th {
+            background-color: rgba(30, 64, 175, 0.1);
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background-color: rgba(30, 64, 175, 0.05);
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            margin: 0.25rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .qr-container {
+            display: flex;
+            justify-content: center;
+            margin: 2rem 0;
+        }
+
+        .qr-code {
+            padding: 1rem;
+            background: white;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .student-card {
+            max-width: 400px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: linear-gradient(135deg, var(--primary), #3b82f6);
+            color: white;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .student-card h2 {
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+        }
+
+        .student-info {
+            background: rgba(255, 255, 255, 0.15);
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin: 1.5rem 0;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            box-shadow: var(--shadow);
+            transform: translateX(120%);
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.error {
+            background-color: #ef4444;
+        }
+
+        .toast.success {
+            background-color: var(--success);
+        }
+
+        .attendance-table {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .attendance-table {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            header {
+                padding: 1rem;
+            }
+            
+            .card {
+                padding: 1.5rem;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .search-box {
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        #reader {
+            width: 100%;
+            height: 300px;
+            margin: 1rem 0;
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div id="particles-js"></div>
+    
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+    
+    <!-- Login Page -->
+    <div id="login-page" class="container">
+        <div class="card" style="max-width: 500px; margin: 5rem auto;">
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>نظام تسجيل حضور الطلاب</h1>
+            </div>
+            <form id="login-form" class="mt-4">
+                <div class="form-group">
+                    <label for="username">اسم المستخدم</label>
+                    <input type="text" id="username" placeholder="أدخل اسم المستخدم" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">كلمة المرور</label>
+                    <input type="password" id="password" placeholder="أدخل كلمة المرور" required>
+                </div>
+                <button type="submit">تسجيل الدخول</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Dashboard -->
+    <div id="dashboard-page" class="hidden">
+        <header>
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>نظام تسجيل حضور الطلاب</h1>
+            </div>
+            <button id="theme-toggle" class="theme-toggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </header>
+        
+        <div class="container">
+            <div class="card">
+                <h2>لوحة التحكم</h2>
+                <div class="dashboard-grid">
+                    <div class="dashboard-card" data-page="upload">
+                        <i class="fas fa-file-upload"></i>
+                        <h3>رفع قائمة الطلاب</h3>
+                    </div>
+                    <div class="dashboard-card" data-page="hall-settings">
+                        <i class="fas fa-cog"></i>
+                        <h3>إعدادات القاعة</h3>
+                    </div>
+                    <div class="dashboard-card" data-page="attendance">
+                        <i class="fas fa-qrcode"></i>
+                        <h3>بدء جلسة الحضور</h3>
+                    </div>
+                    <div class="dashboard-card" data-page="review">
+                        <i class="fas fa-check-circle"></i>
+                        <h3>مراجعة الحضور</h3>
+                    </div>
+                    <div class="dashboard-card" id="logout-btn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <h3>تسجيل الخروج</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Upload Students Page -->
+    <div id="upload-page" class="hidden">
+        <header>
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>نظام تسجيل حضور الطلاب</h1>
+            </div>
+            <button id="theme-toggle-upload" class="theme-toggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </header>
+        
+        <div class="container">
+            <div class="card">
+                <h2>رفع قائمة الطلاب</h2>
+                <p>قم برفع ملف Excel أو CSV يحتوي على عمودين: <strong>ID</strong> و <strong>الاسم</strong></p>
+                
+                <div class="form-group">
+                    <label for="student-file">اختر ملفًا (Excel/CSV)</label>
+                    <input type="file" id="student-file" accept=".xlsx,.xls,.csv">
+                </div>
+                
+                <button id="upload-btn">رفع الملف</button>
+                <button id="back-to-dashboard-upload" class="btn-outline mt-2">العودة إلى لوحة التحكم</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Hall Settings Page -->
+    <div id="hall-settings-page" class="hidden">
+        <header>
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>نظام تسجيل حضور الطلاب</h1>
+            </div>
+            <button id="theme-toggle-hall" class="theme-toggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </header>
+        
+        <div class="container">
+            <div class="card">
+                <h2>إعدادات القاعة</h2>
+                <p>حدد إحداثيات القاعة ونصف القطر المسموح به</p>
+                
+                <div class="form-group">
+                    <label for="lecture-lat">خط العرض (Latitude)</label>
+                    <input type="number" id="lecture-lat" step="0.000001" placeholder="مثال: 24.7136" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="lecture-lng">خط الطول (Longitude)</label>
+                    <input type="number" id="lecture-lng" step="0.000001" placeholder="مثال: 46.6753" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="radius">نصف القطر (بالأمتار)</label>
+                    <input type="number" id="radius" value="100" min="10" max="500" required>
+                </div>
+                
+                <button id="save-hall-settings">حفظ الإعدادات</button>
+                <button id="back-to-dashboard-hall" class="btn-outline mt-2">العودة إلى لوحة التحكم</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Attendance Session Page -->
+    <div id="attendance-page" class="hidden">
+        <header>
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>نظام تسجيل حضور الطلاب</h1>
+            </div>
+            <button id="theme-toggle-attendance" class="theme-toggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </header>
+        
+        <div class="container">
+            <div class="card">
+                <h2>جلسة تسجيل الحضور</h2>
+                <p>اعرض رمز الاستجابة السريعة أدناه على شاشة العرض</p>
+                
+                <div class="qr-container">
+                    <div id="attendance-qr" class="qr-code"></div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="session-id">معرف الجلسة:</label>
+                    <input type="text" id="session-id" readonly>
+                </div>
+                
+                <button id="end-session" class="btn-warning">إنهاء الجلسة</button>
+                <button id="back-to-dashboard-attendance" class="btn-outline mt-2">العودة إلى لوحة التحكم</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Review Attendance Page -->
+    <div id="review-page" class="hidden">
+        <header>
+            <div class="logo">
+                <i class="fas fa-graduation-cap"></i>
+                <h1>نظام تسجيل حضور الطلاب</h1>
+            </div>
+            <button id="theme-toggle-review" class="theme-toggle">
+                <i class="fas fa-moon"></i>
+            </button>
+        </header>
+        
+        <div class="container">
+            <div class="card">
+                <h2>مراجعة الحضور</h2>
+                <p>النظام قام بالتحقق من جميع التسجيلات تلقائيًا</p>
+                
+                <div class="attendance-table">
+                    <div>
+                        <h3>الحاضرون ✅</h3>
+                        <div class="table-container">
+                            <table id="present-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>الاسم</th>
+                                        <th>الوقت</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="present-table-body">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <h3>المرفوضون ❌</h3>
+                        <div class="table-container">
+                            <table id="rejected-table">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>الاسم</th>
+                                        <th>السبب</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rejected-table-body">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <button id="export-btn" class="btn-success mt-3">تصدير الحضور كـ Excel</button>
+                <button id="back-to-dashboard-review" class="btn-outline mt-2">العودة إلى لوحة التحكم</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- QR Scanner Page (for students) -->
+    <div id="qr-scanner-page" class="hidden">
+        <div class="container" style="padding-top: 3rem;">
+            <div class="card" style="max-width: 600px; margin: 0 auto;">
+                <h2>تسجيل الحضور</h2>
+                <p>اضغط على الزر أدناه، ثم مسح رمز بطاقتك الشخصية</p>
+                
+                <div id="reader"></div>
+                
+                <button id="start-scan" class="btn-success">ابدأ مسح بطاقة الطالب</button>
+                <button id="stop-scan" class="btn-warning hidden">إيقاف المسح</button>
+                
+                <p id="scan-result" style="text-align: center; margin-top: 1rem; font-weight: bold;"></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize particles.js
+        document.addEventListener('DOMContentLoaded', function() {
+            particlesJS('particles-js', {
+                particles: {
+                    number: { value: 80, density: { enable: true, value_area: 800 } },
+                    color: { value: "#1E40AF" },
+                    shape: { type: "circle" },
+                    opacity: { value: 0.5, random: false },
+                    size: { value: 3, random: true },
+                    line_linked: {
+                        enable: true,
+                        distance: 150,
+                        color: "#1E40AF",
+                        opacity: 0.4,
+                        width: 1
+                    },
+                    move: {
+                        enable: true,
+                        speed: 2,
+                        direction: "none",
+                        random: false,
+                        straight: false,
+                        out_mode: "out",
+                        bounce: false
+                    }
+                },
+                interactivity: {
+                    detect_on: "canvas",
+                    events: {
+                        onhover: { enable: true, mode: "repulse" },
+                        onclick: { enable: true, mode: "push" },
+                        resize: true
+                    }
+                },
+                retina_detect: true
+            });
+            
+            initApp();
+        });
+        
+        // App state
+        let currentSessionId = null;
+        let students = JSON.parse(localStorage.getItem('students')) || [];
+        let attendance = JSON.parse(localStorage.getItem('attendance')) || {};
+        let darkMode = localStorage.getItem('darkMode') === 'true';
+        let html5QrCode = null;
+        
+        // Apply dark mode
+        if (darkMode) {
+            document.body.classList.add('dark-mode');
+        }
+        
+        function initApp() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn') === 'true';
+            if (isLoggedIn) {
+                showPage('dashboard');
+            } else {
+                showPage('login');
+            }
+            setupEventListeners();
+        }
+        
+        function setupEventListeners() {
+            // Login
+            document.getElementById('login-form').addEventListener('submit', handleLogin);
+            
+            // Theme toggle
+            document.querySelectorAll('.theme-toggle').forEach(btn => {
+                btn.addEventListener('click', toggleTheme);
+            });
+            
+            // Dashboard navigation
+            document.querySelectorAll('.dashboard-card').forEach(card => {
+                card.addEventListener('click', function() {
+                    const page = this.getAttribute('data-page');
+                    if (page === 'logout') {
+                        logout();
+                    } else {
+                        showPage(page);
+                    }
+                });
+            });
+            
+            document.getElementById('logout-btn').addEventListener('click', logout);
+            
+            // Upload
+            document.getElementById('upload-btn').addEventListener('click', handleFileUpload);
+            
+            // Hall settings
+            document.getElementById('save-hall-settings').addEventListener('click', saveHallSettings);
+            
+            // Attendance session
+            document.getElementById('end-session').addEventListener('click', endAttendanceSession);
+            
+            // Review
+            document.getElementById('export-btn').addEventListener('click', exportAttendance);
+            
+            // Navigation buttons
+            document.getElementById('back-to-dashboard-upload').addEventListener('click', () => showPage('dashboard'));
+            document.getElementById('back-to-dashboard-hall').addEventListener('click', () => showPage('dashboard'));
+            document.getElementById('back-to-dashboard-attendance').addEventListener('click', () => showPage('dashboard'));
+            document.getElementById('back-to-dashboard-review').addEventListener('click', () => showPage('dashboard'));
+            
+            // QR Scanner
+            document.getElementById('start-scan').addEventListener('click', startScanning);
+            document.getElementById('stop-scan').addEventListener('click', stopScanning);
+            
+            // Handle URL parameters
+            const urlParams = new URLSearchParams(window.location.search);
+            const session = urlParams.get('session');
+            if (session) {
+                currentSessionId = session;
+                showPage('qr-scanner');
+            }
+        }
+        
+        function showPage(page) {
+            document.querySelectorAll('[id$="-page"]').forEach(el => {
+                el.classList.add('hidden');
+            });
+            
+            if (page === 'login') {
+                document.getElementById('login-page').classList.remove('hidden');
+            } else if (page === 'qr-scanner') {
+                document.getElementById('qr-scanner-page').classList.remove('hidden');
+            } else {
+                document.getElementById(`${page}-page`).classList.remove('hidden');
+                
+                if (page === 'attendance') {
+                    startAttendanceSession();
+                } else if (page === 'review') {
+                    renderReviewPage();
+                } else if (page === 'hall-settings') {
+                    loadHallSettings();
+                }
+            }
+        }
+        
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (username === 'admin' && password === 'admin') {
+                localStorage.setItem('isLoggedIn', 'true');
+                showToast('تم تسجيل الدخول بنجاح!', 'success');
+                showPage('dashboard');
+            } else {
+                showToast('اسم المستخدم أو كلمة المرور غير صحيحة!', 'error');
+            }
+        }
+        
+        function logout() {
+            localStorage.removeItem('isLoggedIn');
+            showPage('login');
+            showToast('تم تسجيل الخروج بنجاح!', 'success');
+        }
+        
+        function toggleTheme() {
+            darkMode = !darkMode;
+            localStorage.setItem('darkMode', darkMode);
+            document.body.classList.toggle('dark-mode', darkMode);
+            
+            const icon = darkMode ? 'fas fa-sun' : 'fas fa-moon';
+            document.querySelectorAll('.theme-toggle i').forEach(i => {
+                i.className = icon;
+            });
+        }
+        
+        function showToast(message, type) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+        
+        function handleFileUpload() {
+            const fileInput = document.getElementById('student-file');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                showToast('يرجى اختيار ملف!', 'error');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet, { header: 1 });
+                    
+                    if (jsonData.length < 1) {
+                        showToast('الملف فارغ!', 'error');
+                        return;
+                    }
+                    
+                    let startIndex = 0;
+                    if (jsonData.length > 0) {
+                        const firstRow = jsonData[0];
+                        if (Array.isArray(firstRow) && firstRow.some(cell => 
+                            typeof cell === 'string' && 
+                            (cell.toLowerCase().includes('id') || cell.toLowerCase().includes('اسم'))
+                        )) {
+                            startIndex = 1;
+                        }
+                    }
+                    
+                    const newStudents = [];
+                    for (let i = startIndex; i < jsonData.length; i++) {
+                        const row = jsonData[i];
+                        if (Array.isArray(row) && row.length >= 2) {
+                            let id = String(row[0]).trim();
+                            let name = String(row[1]).trim();
+                            if (id && name) {
+                                newStudents.push({ id, name });
+                            }
+                        }
+                    }
+                    
+                    if (newStudents.length > 0) {
+                        students = newStudents;
+                        localStorage.setItem('students', JSON.stringify(students));
+                        showToast(`تم تحميل ${newStudents.length} طالبًا بنجاح!`, 'success');
+                        fileInput.value = '';
+                    } else {
+                        showToast('لم يتم العثور على بيانات طلاب صالحة!', 'error');
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    showToast('حدث خطأ أثناء تحليل الملف!', 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+        
+        function loadHallSettings() {
+            const lat = localStorage.getItem('lectureLat') || '24.7136';
+            const lng = localStorage.getItem('lectureLng') || '46.6753';
+            const radius = localStorage.getItem('radius') || '100';
+            
+            document.getElementById('lecture-lat').value = lat;
+            document.getElementById('lecture-lng').value = lng;
+            document.getElementById('radius').value = radius;
+        }
+        
+        function saveHallSettings() {
+            const lat = document.getElementById('lecture-lat').value;
+            const lng = document.getElementById('lecture-lng').value;
+            const radius = document.getElementById('radius').value;
+            
+            if (!lat || !lng || !radius) {
+                showToast('يرجى ملء جميع الحقول!', 'error');
+                return;
+            }
+            
+            localStorage.setItem('lectureLat', lat);
+            localStorage.setItem('lectureLng', lng);
+            localStorage.setItem('radius', radius);
+            showToast('تم حفظ إعدادات القاعة بنجاح!', 'success');
+        }
+        
+        function startAttendanceSession() {
+            currentSessionId = 'session_' + Date.now();
+            document.getElementById('session-id').value = currentSessionId;
+            
+            const sessionUrl = `${window.location.origin}${window.location.pathname}?session=${currentSessionId}`;
+            document.getElementById('attendance-qr').innerHTML = '';
+            new QRCode(document.getElementById('attendance-qr'), {
+                text: sessionUrl,
+                width: 400,
+                height: 400,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+            
+            const today = new Date().toISOString().split('T')[0];
+            if (!attendance[today]) {
+                attendance[today] = [];
+                localStorage.setItem('attendance', JSON.stringify(attendance));
+            }
+        }
+        
+        function endAttendanceSession() {
+            if (confirm('هل أنت متأكد من إنهاء جلسة الحضور؟')) {
+                currentSessionId = null;
+                showToast('تم إنهاء جلسة الحضور بنجاح!', 'success');
+                showPage('dashboard');
+            }
+        }
+        
+        function startScanning() {
+            const session = new URLSearchParams(window.location.search).get('session');
+            if (!session) {
+                showToast('جلسة الحضور غير نشطة!', 'error');
+                return;
+            }
+            
+            document.getElementById('start-scan').classList.add('hidden');
+            document.getElementById('stop-scan').classList.remove('hidden');
+            
+            html5QrCode = new Html5Qrcode("reader");
+            html5QrCode.start(
+                { facingMode: "environment" },
+                { fps: 10, qrbox: { width: 250, height: 250 } },
+                (decodedText) => {
+                    stopScanning();
+                    
+                    // Check if it's a student QR (starts with STU:)
+                    if (!decodedText.startsWith('STU:')) {
+                        document.getElementById('scan-result').textContent = '❌ رمز غير صالح!';
+                        document.getElementById('scan-result').style.color = '#ef4444';
+                        return;
+                    }
+                    
+                    const studentId = decodedText.substring(4);
+                    const student = students.find(s => s.id === studentId);
+                    
+                    if (!student) {
+                        document.getElementById('scan-result').textContent = '❌ طالب غير مسجل!';
+                        document.getElementById('scan-result').style.color = '#ef4444';
+                        return;
+                    }
+                    
+                    // Get location
+                    if (navigator.geolocation) {
+                        navigator.geolocation.getCurrentPosition(
+                            (position) => {
+                                const { latitude, longitude } = position.coords;
+                                const timestamp = Date.now();
+                                
+                                // Save to pending attendance
+                                const today = new Date().toISOString().split('T')[0];
+                                if (!attendance[today]) attendance[today] = [];
+                                
+                                attendance[today].push({
+                                    id: studentId,
+                                    name: student.name,
+                                    timestamp,
+                                    lat: latitude,
+                                    lng: longitude,
+                                    sessionId: session,
+                                    status: 'pending'
+                                });
+                                
+                                localStorage.setItem('attendance', JSON.stringify(attendance));
+                                document.getElementById('scan-result').textContent = '✅ تم استلام طلب الحضور!';
+                                document.getElementById('scan-result').style.color = '#059669';
+                            },
+                            (error) => {
+                                document.getElementById('scan-result').textContent = '❌ يرجى تمكين الموقع الجغرافي!';
+                                document.getElementById('scan-result').style.color = '#ef4444';
+                            }
+                        );
+                    } else {
+                        document.getElementById('scan-result').textContent = '❌ الموقع الجغرافي غير مدعوم!';
+                        document.getElementById('scan-result').style.color = '#ef4444';
+                    }
+                },
+                (errorMessage) => {}
+            ).catch(err => {
+                console.error('QR Scanner error:', err);
+                showToast('فشل بدء قارئ QR!', 'error');
+                stopScanning();
+            });
+        }
+        
+        function stopScanning() {
+            if (html5QrCode) {
+                html5QrCode.stop().then(() => {
+                    document.getElementById('start-scan').classList.remove('hidden');
+                    document.getElementById('stop-scan').classList.add('hidden');
+                }).catch(err => console.error('Stop error:', err));
+            }
+        }
+        
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371e3; // Earth radius in meters
+            const φ1 = lat1 * Math.PI/180;
+            const φ2 = lat2 * Math.PI/180;
+            const Δφ = (lat2-lat1) * Math.PI/180;
+            const Δλ = (lon2-lon1) * Math.PI/180;
+            
+            const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+                      Math.cos(φ1) * Math.cos(φ2) *
+                      Math.sin(Δλ/2) * Math.sin(Δλ/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+        
+        function renderReviewPage() {
+            const today = new Date().toISOString().split('T')[0];
+            const records = attendance[today] || [];
+            
+            // Get hall settings
+            const lectureLat = parseFloat(localStorage.getItem('lectureLat') || '24.7136');
+            const lectureLng = parseFloat(localStorage.getItem('lectureLng') || '46.6753');
+            const radius = parseInt(localStorage.getItem('radius') || '100');
+            const sessionStart = new Date(today).getTime();
+            
+            const present = [];
+            const rejected = [];
+            
+            records.forEach(record => {
+                let reason = '';
+                let isValid = true;
+                
+                // Check time (within 5 minutes of session start)
+                if (Math.abs(record.timestamp - sessionStart) > 5 * 60 * 1000) {
+                    reason = 'الوقت خارج النافذة المسموحة';
+                    isValid = false;
+                }
+                
+                // Check location
+                if (isValid) {
+                    const distance = calculateDistance(record.lat, record.lng, lectureLat, lectureLng);
+                    if (distance > radius) {
+                        reason = `الموقع خارج النطاق (${Math.round(distance)} متر)`;
+                        isValid = false;
+                    }
+                }
+                
+                // Check if student exists
+                if (isValid && !students.find(s => s.id === record.id)) {
+                    reason = 'طالب غير مسجل';
+                    isValid = false;
+                }
+                
+                // Check for duplicates
+                if (isValid) {
+                    const duplicates = present.filter(p => p.id === record.id);
+                    if (duplicates.length > 0) {
+                        reason = 'تم تسجيل الحضور مسبقًا';
+                        isValid = false;
+                    }
+                }
+                
+                if (isValid) {
+                    present.push({
+                        id: record.id,
+                        name: record.name,
+                        time: new Date(record.timestamp).toLocaleTimeString('ar-SA')
+                    });
+                } else {
+                    rejected.push({
+                        name: record.name || 'غير معروف',
+                        reason
+                    });
+                }
+            });
+            
+            // Render present table
+            const presentBody = document.getElementById('present-table-body');
+            presentBody.innerHTML = '';
+            present.forEach((student, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${student.name}</td>
+                    <td>${student.time}</td>
+                `;
+                presentBody.appendChild(row);
+            });
+            
+            if (present.length === 0) {
+                presentBody.innerHTML = `<tr><td colspan="3" style="text-align: center;">لا يوجد حضور</td></tr>`;
+            }
+            
+            // Render rejected table
+            const rejectedBody = document.getElementById('rejected-table-body');
+            rejectedBody.innerHTML = '';
+            rejected.forEach((record, index) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>${record.name}</td>
+                    <td>${record.reason}</td>
+                `;
+                rejectedBody.appendChild(row);
+            });
+            
+            if (rejected.length === 0) {
+                rejectedBody.innerHTML = `<tr><td colspan="3" style="text-align: center;">لا يوجد تسجيلات مرفوضة</td></tr>`;
+            }
+        }
+        
+        function exportAttendance() {
+            const today = new Date().toISOString().split('T')[0];
+            const records = attendance[today] || [];
+            
+            // Get hall settings
+            const lectureLat = parseFloat(localStorage.getItem('lectureLat') || '24.7136');
+            const lectureLng = parseFloat(localStorage.getItem('lectureLng') || '46.6753');
+            const radius = parseInt(localStorage.getItem('radius') || '100');
+            const sessionStart = new Date(today).getTime();
+            
+            const presentData = [['#', 'الاسم', 'الوقت', 'الموقع (المسافة بالمتر)']];
+            const rejectedData = [['#', 'الاسم', 'السبب']];
+            
+            let presentIndex = 1;
+            let rejectedIndex = 1;
+            
+            records.forEach(record => {
+                let reason = '';
+                let isValid = true;
+                let distance = 0;
+                
+                // Check time
+                if (Math.abs(record.timestamp - sessionStart) > 5 * 60 * 1000) {
+                    reason = 'الوقت خارج النافذة المسموحة';
+                    isValid = false;
+                }
+                
+                // Check location
+                if (isValid) {
+                    distance = calculateDistance(record.lat, record.lng, lectureLat, lectureLng);
+                    if (distance > radius) {
+                        reason = `الموقع خارج النطاق (${Math.round(distance)} متر)`;
+                        isValid = false;
+                    }
+                }
+                
+                // Check if student exists
+                if (isValid && !students.find(s => s.id === record.id)) {
+                    reason = 'طالب غير مسجل';
+                    isValid = false;
+                }
+                
+                // Check for duplicates
+                if (isValid) {
+                    const duplicates = presentData.filter(p => p[1] === record.name);
+                    if (duplicates.length > 0) {
+                        reason = 'تم تسجيل الحضور مسبقًا';
+                        isValid = false;
+                    }
+                }
+                
+                if (isValid) {
+                    presentData.push([
+                        presentIndex++,
+                        record.name,
+                        new Date(record.timestamp).toLocaleTimeString('ar-SA'),
+                        Math.round(distance)
+                    ]);
+                } else {
+                    rejectedData.push([rejectedIndex++, record.name || 'غير معروف', reason]);
+                }
+            });
+            
+            // Create workbook
+            const wb = XLSX.utils.book_new();
+            
+            if (presentData.length > 1) {
+                const presentWS = XLSX.utils.aoa_to_sheet(presentData);
+                XLSX.utils.book_append_sheet(wb, presentWS, 'الحاضرون');
+            }
+            
+            if (rejectedData.length > 1) {
+                const rejectedWS = XLSX.utils.aoa_to_sheet(rejectedData);
+                XLSX.utils.book_append_sheet(wb, rejectedWS, 'المرفوضون');
+            }
+            
+            XLSX.writeFile(wb, `تقرير_الحضور_${today}.xlsx`);
+            showToast('تم تصدير تقرير الحضور بنجاح!', 'success');
+        }
+    </script>
+</body>
+</html>
